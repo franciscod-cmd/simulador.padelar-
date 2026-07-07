@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Padelar | Simulador de precios</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Hanken+Grotesk:wght@700;800&amp;family=JetBrains+Mono:wght@600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#476800",
+                        "primary-fixed-dim": "#9bd923",
+                        "zinc-900": "#18181b",
+                        "surface-variant": "#353437",
+                        "on-tertiary-fixed-variant": "#504158",
+                        "on-primary": "#233600",
+                        "on-primary-container": "#4b6f00",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#002109",
+                        "surface-container-lowest": "#0e0e10",
+                        "on-tertiary": "#392b41",
+                        "secondary": "#41e575",
+                        "surface-tint": "#9bd923",
+                        "surface-dim": "#131315",
+                        "secondary-container": "#06c85d",
+                        "primary-fixed": "#b6f642",
+                        "primary": "#ffffff",
+                        "surface-bright": "#39393b",
+                        "primary-container": "#b6f642",
+                        "on-secondary": "#003915",
+                        "on-surface": "#e5e1e4",
+                        "tertiary-fixed": "#f1dbf8",
+                        "action-green": "#25D366",
+                        "outline-variant": "#424935",
+                        "tertiary-fixed-dim": "#d4c0db",
+                        "on-tertiary-container": "#6f5e77",
+                        "background": "#131315",
+                        "on-secondary-container": "#004d1f",
+                        "on-primary-fixed-variant": "#344e00",
+                        "on-secondary-fixed-variant": "#005322",
+                        "inverse-on-surface": "#313032",
+                        "tertiary-container": "#f1dbf8",
+                        "on-background": "#e5e1e4",
+                        "zinc-950": "#09090b",
+                        "on-surface-variant": "#c2cab0",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#2a2a2c",
+                        "tertiary": "#ffffff",
+                        "on-primary-fixed": "#121f00",
+                        "zinc-800": "#27272a",
+                        "surface": "#131315",
+                        "inverse-surface": "#e5e1e4",
+                        "outline": "#8c947c",
+                        "zinc-400": "#a1a1aa",
+                        "surface-container": "#201f22",
+                        "secondary-fixed": "#66ff8e",
+                        "on-tertiary-fixed": "#23162b",
+                        "on-error": "#690005",
+                        "surface-container-highest": "#353437",
+                        "surface-container-low": "#1c1b1d",
+                        "neon-lime": "#BCFD49",
+                        "secondary-fixed-dim": "#3de273",
+                        "error": "#ffb4ab"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-md": "24px",
+                        "container-padding": "24px",
+                        "base": "4px",
+                        "gutter": "16px",
+                        "stack-lg": "48px",
+                        "stack-sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "data-lg": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "display-lg": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "data-lg": ["24px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #09090b; /* Zinc-950 / Black */
+            color: #e5e1e4;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .selection-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .selection-card.active {
+            border-color: #BCFD49 !important;
+            background-color: rgba(188, 253, 73, 0.05);
+            box-shadow: inset 0 0 0 1px #BCFD49;
+        }
+        [x-cloak] { display: none !important; }
+        
+        /* Modern Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
+</head>
+<body class="font-body-md text-body-md" x-data="simulatorApp">
+<header class="bg-black/80 backdrop-blur-md border-b border-zinc-800 flex justify-between items-center w-full px-container-padding h-16 sticky top-0 z-[60]">
+<div class="flex items-center gap-2">
+<img alt="Padelar Logo" class="h-8 w-auto object-contain block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrCS-s5awoKtv6Lezci1u9lWa6X8-UPdLCXXcRIu6EAEZmU6bBqx_ufKskE42cYBgu13zuDShI6zfNhAqfxm0eh2LUtXh_sHNL2hxbRSX08FiPzRY1NpqpeGIKdo8bhtuJpDQupB6846-2l2XwDF9yuyZ2OIU6u-eQl-Dw6fJgF38gk_oRbApIhz_J4uqPBOg0JUSmlw3qPJ2VOrsD31Ub0jF4kI--c9QSHakqAxe3miqTkAF8V3ouk6FZ0NVqU609toKcFHhGzw"/>
+</div>
+<div class="hidden md:flex gap-8">
+<a class="font-label-caps text-label-caps text-neon-lime hover:text-white transition-colors" href="#">Simulador</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-neon-lime transition-colors" href="https://drive.google.com/file/d/1qObMbu-S6dDLSiuu53BiAXL6fv_CU3QJ/view?usp=sharing" rel="noopener noreferrer" target="_blank">Catálogo</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-neon-lime transition-colors" href="https://wa.me/5493471209000?text=Hola%20Padelar,%20acabo%20de%20armar%20un%20presupuesto%20en%20el%20simulador%20y%20quiero%20una%20cotizaci%C3%B3n%20formal" rel="noopener noreferrer" target="_blank">Contacto</a>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-container-padding py-stack-lg grid grid-cols-1 lg:grid-cols-12 gap-stack-lg mb-20 md:mb-0">
+<!-- Left Side: Simulator Form -->
+<div class="lg:col-span-7 space-y-stack-md">
+<header>
+<h1 class="font-display-lg text-display-lg mb-base text-white tracking-tight">Simulador de precios</h1>
+<p class="text-zinc-400 max-w-xl">Diseña tu club de padel profesional y proyecta tu rentabilidad en segundos con precisión industrial.</p>
+</header>
+<!-- Step 1: Court Type -->
+<section class="space-y-stack-sm">
+<div class="flex items-center gap-stack-sm">
+<span class="bg-neon-lime text-zinc-950 px-2 py-0.5 font-label-caps text-[10px] font-black">STEP 01</span>
+<h2 class="font-headline-lg text-headline-lg text-white">Elige tu Cancha</h2>
+</div>
+<div class="flex flex-wrap justify-center gap-gutter">
+<template :key="cancha.id" x-for="cancha in options.canchas.filter(c =&gt; c)">
+<button :class="selected.cancha.id === cancha.id ? 'active' : ''" @click="selected.cancha = cancha" class="selection-card flex-1 min-w-[200px] flex flex-col items-start p-stack-md bg-zinc-900/50 border border-zinc-800 rounded-lg text-left active:scale-95 transition-transform hover:border-zinc-700">
+<span class="font-label-caps text-[10px] text-zinc-500 mb-base uppercase tracking-widest" x-text="cancha.category"></span>
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-bold mb-stack-sm text-white leading-tight" x-text="cancha.name"></span>
+<span class="font-data-lg text-data-lg text-neon-lime" x-text="'U$S ' + cancha.price.toLocaleString()"></span>
+</button>
+</template>
+</div>
+</section>
+<!-- Step 2: Lighting -->
+<section class="space-y-stack-sm">
+<div class="flex items-center gap-stack-sm">
+<span class="bg-neon-lime text-zinc-950 px-2 py-0.5 font-label-caps text-[10px] font-black">STEP 02</span>
+<h2 class="font-headline-lg text-headline-lg text-white">Luminaria</h2>
+</div>
+<div class="flex flex-wrap justify-center gap-gutter">
+<template :key="luz.id" x-for="luz in options.luces.filter(l =&gt; l)">
+<button :class="selected.luz.id === luz.id ? 'active' : ''" @click="selected.luz = luz" class="selection-card flex-1 min-w-[140px] sm:min-w-[160px] flex flex-col p-gutter bg-zinc-900/50 border border-zinc-800 rounded-lg text-left active:scale-95 transition-transform hover:border-zinc-700">
+<span class="material-symbols-outlined text-zinc-500 mb-stack-sm" x-text="luz.icon || 'lightbulb'"></span>
+<span class="font-label-caps text-label-caps text-white mb-base" x-text="luz.name"></span>
+<span class="font-data-lg text-data-lg text-neon-lime" x-text="'U$S ' + luz.price.toLocaleString()"></span>
+</button>
+</template>
+</div>
+</section>
+<!-- Step 3: Turf -->
+<section class="space-y-stack-sm">
+<div class="flex items-center gap-stack-sm">
+<span class="bg-neon-lime text-zinc-950 px-2 py-0.5 font-label-caps text-[10px] font-black">STEP 03</span>
+<h2 class="font-headline-lg text-headline-lg text-white">Tipo de Césped</h2>
+</div>
+<div class="flex flex-wrap justify-center gap-gutter">
+<template :key="cesped.id" x-for="cesped in options.cesped.filter(c =&gt; c)">
+<button :class="selected.cesped.id === cesped.id ? 'active' : ''" @click="selected.cesped = cesped" class="selection-card flex-1 min-w-[140px] sm:min-w-[160px] flex flex-col p-stack-md bg-zinc-900/50 border border-zinc-800 rounded-lg text-left active:scale-95 transition-transform hover:border-zinc-700">
+<span class="material-symbols-outlined text-zinc-500 mb-stack-sm" x-text="cesped.icon || 'grass'"></span>
+<span class="font-label-caps text-label-caps text-white mb-base" x-text="cesped.name"></span>
+<span class="font-data-lg text-data-lg text-neon-lime" x-text="'U$S ' + cesped.price.toLocaleString()"></span>
+</button>
+</template>
+</div>
+</section>
+<!-- Step 4: Configuration -->
+<section class="space-y-stack-sm">
+<div class="flex items-center gap-stack-sm">
+<span class="bg-neon-lime text-zinc-950 px-2 py-0.5 font-label-caps text-[10px] font-black">STEP 04</span>
+<h2 class="font-headline-lg text-headline-lg text-white">Configuración Operativa</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-md p-stack-md bg-zinc-900/30 border border-zinc-800 rounded-lg">
+<div class="space-y-base">
+<label class="font-label-caps text-[10px] text-zinc-500 block uppercase tracking-widest">Cantidad de canchas</label>
+<input class="w-full bg-black border border-zinc-800 focus:border-neon-lime focus:ring-0 text-white font-data-lg px-gutter py-stack-sm rounded-lg" min="1" type="number" x-model.number="config.qty"/>
+</div>
+<div class="space-y-base">
+<label class="font-label-caps text-[10px] text-zinc-500 block uppercase tracking-widest">Alquiler / hora (U$S)</label>
+<input class="w-full bg-black border border-zinc-800 focus:border-neon-lime focus:ring-0 text-white font-data-lg px-gutter py-stack-sm rounded-lg" min="1" type="number" x-model.number="config.pricePerHour"/>
+</div>
+<div class="space-y-base">
+<label class="font-label-caps text-[10px] text-zinc-500 block uppercase tracking-widest">Horas por día</label>
+<input class="w-full bg-black border border-zinc-800 focus:border-neon-lime focus:ring-0 text-white font-data-lg px-gutter py-stack-sm rounded-lg" max="24" min="1" type="number" x-model.number="config.hoursPerDay"/>
+</div>
+</div>
+</section>
+<!-- Disclaimers -->
+<div class="bg-zinc-900/20 border border-zinc-800 p-gutter rounded-lg">
+<div class="space-y-2 text-[11px] text-zinc-500 leading-relaxed italic">
+<p class="">• Los valores expresados son en Dólares Americanos (U$S).</p>
+<p class="">• Los pagos se realizan en Pesos Argentinos al tipo de cambio vendedor del Banco Nación del día anterior al pago.</p>
+<p class="">• Precios no incluyen: IVA, Fletes, Arena de sílice, Descarga, Obra civil ni Montaje.</p>
+<p class="">• Este presupuesto tiene una validez de 24 horas debido a la volatilidad del mercado.</p>
+<p class="">• El recupero se calcula sobre ingresos brutos proyectados.</p>
+</div>
+</div>
+</div>
+<!-- Right Side: Sticky Summary & ROI -->
+<div class="lg:col-span-5">
+<div class="sticky top-24 space-y-stack-md">
+<!-- Investment Card -->
+<div class="bg-zinc-900 border border-zinc-800 p-stack-md rounded-xl space-y-gutter shadow-2xl">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-[11px] text-zinc-400 uppercase tracking-widest font-bold">Inversión Total Estimada</span>
+<template x-if="config.qty &gt;= 2 &amp;&amp; config.qty &lt;= 3">
+<span class="bg-neon-lime/20 text-neon-lime text-[10px] px-2 py-1 font-black rounded border border-neon-lime/30">3% OFF (PACK 2+)</span>
+</template>
+<template x-if="config.qty &gt;= 4">
+<span class="bg-neon-lime/20 text-neon-lime text-[10px] px-2 py-1 font-black rounded border border-neon-lime/30">5% OFF (PACK 4+)</span>
+</template>
+</div>
+<div class="border-b border-zinc-800 pb-gutter">
+<span class="font-display-lg text-display-lg text-neon-lime block" x-text="'U$S ' + totalInvestment().toLocaleString()">U$S 16,500</span>
+<span class="font-label-caps text-[10px] text-zinc-500 leading-tight block mt-1" x-text="`${selected.cancha.name} + ${selected.luz.name} + ${selected.cesped.name}`">Classic + Sin luminaria + Sin césped</span>
+</div>
+<div class="space-y-stack-sm">
+<h3 class="font-label-caps text-[11px] text-white font-bold uppercase tracking-widest flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-neon-lime rounded-full"></span>
+                            Proyecciones de ROI
+                        </h3>
+<div class="space-y-2">
+<div class="flex flex-col p-stack-sm bg-black border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors">
+<div class="flex justify-between items-center mb-base">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-neon-lime text-sm">trending_up</span>
+<span class="font-label-caps text-[11px] text-zinc-300 font-bold">Proyección Personalizada</span>
+</div>
+<span class="text-[9px] font-black px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 uppercase tracking-tighter" x-text="config.hoursPerDay + ' HORAS/DÍA'">8 HORAS/DÍA</span>
+</div>
+<div class="grid grid-cols-2 gap-gutter items-end">
+<div>
+<span class="text-[10px] text-zinc-600 block uppercase font-bold tracking-widest">Ingreso Mensual</span>
+<span class="font-data-lg text-data-lg text-white" x-text="'U$S ' + calculateMonthly().toLocaleString()">U$S 4,800</span>
+</div>
+<div class="text-right">
+<span class="text-[10px] text-zinc-600 block uppercase font-bold tracking-widest">Recupero (Meses)</span>
+<span class="font-data-lg text-data-lg text-neon-lime" x-text="calculateROI()">3.4</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Contact Form Section -->
+<div class="pt-gutter border-t border-zinc-800 space-y-gutter">
+<div class="space-y-1">
+<h3 class="font-label-caps text-[11px] text-neon-lime font-black uppercase tracking-widest">Solicitar Cotización Formal</h3>
+<p class="text-[11px] text-zinc-500">Completa tus datos para exportar el presupuesto técnico.</p>
+</div>
+<form @submit.prevent="generatePDF()" class="grid grid-cols-2 gap-3" id="contactForm">
+<div class="col-span-2">
+<input class="w-full bg-black border border-zinc-800 rounded-lg p-3 text-sm focus:border-neon-lime focus:ring-0 text-white placeholder-zinc-600" name="nombre" placeholder="Nombre completo" required="" type="text" x-model="lead.nombre"/>
+</div>
+<div class="col-span-1">
+<input class="w-full bg-black border border-zinc-800 rounded-lg p-3 text-sm focus:border-neon-lime focus:ring-0 text-white placeholder-zinc-600" name="telefono" placeholder="Teléfono" required="" type="tel" x-model="lead.telefono"/>
+</div>
+<div class="col-span-1">
+<input class="w-full bg-black border border-zinc-800 rounded-lg p-3 text-sm focus:border-neon-lime focus:ring-0 text-white placeholder-zinc-600" name="email" placeholder="Email" required="" type="email" x-model="lead.email"/>
+</div>
+<div class="col-span-2">
+<input class="w-full bg-black border border-zinc-800 rounded-lg p-3 text-sm focus:border-neon-lime focus:ring-0 text-white placeholder-zinc-600" name="localidad" placeholder="Localidad de instalación" required="" type="text" x-model="lead.localidad"/>
+</div>
+<button class="col-span-2 w-full bg-neon-lime hover:bg-white text-zinc-950 font-black py-4 rounded-lg flex justify-center items-center gap-2 active:scale-[0.98] transition-all mt-2 group shadow-lg shadow-neon-lime/10" type="submit">
+<span class="material-symbols-outlined font-bold group-hover:rotate-6 transition-transform">picture_as_pdf</span>
+                                DESCARGAR PRESUPUESTO PDF
+                            </button>
+</form>
+</div>
+</div>
+<!-- Kinetic Graphic -->
+<div class="relative overflow-hidden rounded-xl h-24 border border-zinc-800 bg-zinc-900/50 flex items-center justify-center group">
+<div class="absolute inset-0 bg-gradient-to-br from-neon-lime/10 to-transparent opacity-50"></div>
+<div class="relative z-10 text-center flex flex-col items-center">
+<span class="material-symbols-outlined text-neon-lime text-2xl mb-1 group-hover:scale-110 transition-transform">precision_manufacturing</span>
+<p class="font-label-caps text-[9px] text-zinc-400 tracking-[0.2em] uppercase font-bold">Precisión Industrial para Inversores de Elite</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Mobile Navigation -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-black/90 backdrop-blur-lg border-t border-zinc-800 flex justify-around items-center h-20 px-4">
+<button class="flex flex-col items-center justify-center text-neon-lime font-bold">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-[9px] mt-1 uppercase tracking-widest">Simulador</span>
+</button>
+<a class="flex flex-col items-center justify-center text-zinc-500" href="https://drive.google.com/file/d/1qObMbu-S6dDLSiuu53BiAXL6fv_CU3QJ/view?usp=sharing" rel="noopener noreferrer" target="_blank"><span class="material-symbols-outlined">description</span><span class="font-label-caps text-[9px] mt-1 uppercase tracking-widest">Catálogo</span></a>
+<a class="flex flex-col items-center justify-center text-zinc-500" href="https://wa.me/5493471209000?text=Hola%20Padelar,%20acabo%20de%20armar%20un%20presupuesto%20en%20el%20simulador%20y%20quiero%20una%20cotizaci%C3%B3n%20formal" rel="noopener noreferrer" target="_blank"><span class="material-symbols-outlined">mail</span><span class="font-label-caps text-[9px] mt-1 uppercase tracking-widest">Contacto</span></a>
+</nav>
+<footer class="w-full py-stack-lg border-t border-zinc-900 mt-12 mb-20 md:mb-0 bg-black">
+<div class="max-w-7xl mx-auto flex flex-col items-center gap-stack-sm px-container-padding text-zinc-500 font-body-md text-xs text-center">
+<span class="font-label-caps text-neon-lime tracking-[0.3em] font-black text-sm">PADELAR</span>
+<p class="mt-2">© 2024 Padelar. Professional ROI Simulation Engine v2.0 | <a class="hover:text-neon-lime transition-colors opacity-75" href="https://growthing.info/" rel="noopener noreferrer" target="_blank">Created by Growthing</a></p>
+<div class="flex flex-wrap justify-center gap-6 mt-4 font-label-caps text-[10px] tracking-widest"><a class="hover:text-neon-lime transition-colors" href="https://padelar.info/nosotros/" rel="noopener noreferrer" target="_blank">NOSOTROS</a><a class="hover:text-neon-lime transition-colors" href="https://www.instagram.com/padelar.oficial/" rel="noopener noreferrer" target="_blank">INSTAGRAM</a><a class="hover:text-neon-lime transition-colors" href="#">INVESTMENT DISCLAIMER</a><a class="hover:text-neon-lime transition-colors" href="#">TERMS OF SERVICE</a></div>
+</div>
+</footer>
+<!-- PDF Hidden Template for HTML2Canvas -->
+<div class="hidden fixed -left-[9999px] bg-white text-zinc-900 w-[794px] h-[1123px] font-sans flex flex-col relative" id="pdfTemplate">
+<div class="w-full h-2 bg-neon-lime"></div>
+<div class="p-10 flex flex-col h-full">
+<!-- Header -->
+<div class="flex justify-between items-start border-b border-zinc-200 pb-6 mb-8">
+<div>
+<h1 class="text-3xl font-black italic text-zinc-900 tracking-tighter mb-4">PADELAR</h1>
+<div class="space-y-1 text-sm text-zinc-600">
+<p><span class="font-bold text-zinc-900">Cliente:</span> <span id="pdfLeadName"></span></p>
+<p><span class="font-bold text-zinc-900">Teléfono:</span> <span id="pdfLeadPhone"></span></p>
+<p><span class="font-bold text-zinc-900">Email:</span> <span id="pdfLeadEmail"></span></p>
+<p><span class="font-bold text-zinc-900">Localidad:</span> <span id="pdfLeadLoc"></span></p>
+</div>
+</div>
+<div class="text-right text-sm text-zinc-600">
+<p><span class="font-bold text-zinc-900">Fecha:</span> <span id="pdfDate"></span></p>
+<p class="mt-2 font-bold text-zinc-400 uppercase tracking-widest text-xs">Cotización Formal</p>
+</div>
+</div>
+<!-- Body -->
+<div class="flex-1">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b-2 border-zinc-900 text-sm uppercase tracking-widest text-zinc-900">
+<th class="py-3 font-bold">Concepto</th>
+<th class="py-3 font-bold text-center">Cant.</th>
+<th class="py-3 font-bold text-right">Subtotal</th>
+</tr>
+</thead>
+<tbody class="text-sm text-zinc-700" id="pdfTableBody">
+<!-- Injected via JS -->
+</tbody>
+</table>
+</div>
+<!-- Totals -->
+<div class="w-1/2 ml-auto mt-8 space-y-3">
+<div class="flex justify-between text-sm text-zinc-600">
+<span>Subtotal:</span>
+<span class="font-bold text-zinc-900" id="pdfSubtotal"></span>
+</div>
+<div class="flex justify-between text-sm text-neon-lime font-bold hidden" id="pdfDiscountRow">
+<span id="pdfDiscountLabel">Descuento:</span>
+<span id="pdfDiscountAmount"></span>
+</div>
+<div class="flex justify-between items-center bg-neon-lime text-zinc-950 p-4 rounded-lg mt-4 font-black">
+<span class="text-lg uppercase tracking-widest">Precio Final</span>
+<span class="text-2xl" id="pdfTotal"></span>
+</div>
+</div>
+<!-- Footer -->
+<div class="mt-auto pt-8">
+<div class="bg-zinc-100 p-6 rounded-lg text-zinc-600 text-[10px] leading-relaxed mb-6 border border-zinc-200">
+<strong class="text-zinc-900 uppercase tracking-widest block mb-2 text-xs">Términos y Condiciones:</strong>
+<p>• Los valores expresados son en Dólares Americanos (U$S).</p>
+<p>• Pagos en Pesos Argentinos al tipo de cambio vendedor del Banco Nación (día anterior al pago).</p>
+<p>• EXCLUYE: IVA, Fletes, Arena de sílice, Descarga en obra, Obra civil, Alojamiento de cuadrilla y Montaje.</p>
+<p>• VALIDEZ: Esta cotización es preliminar y válida únicamente por 24 horas debido a la volatilidad del mercado.</p>
+</div>
+<div class="w-full bg-zinc-900 p-4 flex justify-between items-center text-xs font-bold text-white rounded-lg">
+<span>+54 9 266 400 0000</span>
+<span class="text-neon-lime">@padelar.oficial</span>
+<span>www.padelar.com.ar</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Script at the end of the body to ensure DOM is ready -->
+<script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('simulatorApp', () => ({
+                options: {
+                    canchas: [
+                        { id: 1, name: 'Classic', category: 'Standard', price: 16500 },
+                        { id: 2, name: 'Classic Elite', category: 'Professional', price: 18500 },
+                        { id: 3, name: 'Full360', category: 'Panoramic', price: 19700 }
+                    ],
+                    luces: [
+                        { id: 0, name: 'Sin luminaria', price: 0, icon: 'block' },
+                        { id: 1, name: '4 módulos', price: 1180, icon: 'lightbulb' },
+                        { id: 2, name: '6 módulos', price: 1980, icon: 'lightbulb' },
+                        { id: 3, name: '8 módulos', price: 2356, icon: 'lightbulb' }
+                    ],
+                    cesped: [
+                        { id: 0, name: 'Sin césped', price: 0, icon: 'block' },
+                        { id: 1, name: 'Sintético Polipropileno', price: 4500, icon: 'grass' },
+                        { id: 2, name: 'Monofilamento 1300', price: 5500, icon: 'grass' },
+                        { id: 3, name: 'Monofilamento 1500', price: 6500, icon: 'grass' }
+                    ]
+                },
+                selected: {
+                    cancha: { id: 1, name: 'Classic', category: 'Standard', price: 16500 },
+                    luz: { id: 1, name: '4 módulos', price: 1180, icon: 'lightbulb' },
+                    cesped: { id: 3, name: 'Monofilamento 1500', price: 6500, icon: 'grass' }
+                },
+                config: {
+                    qty: 1,
+                    pricePerHour: 20,
+                    hoursPerDay: 8
+                },
+                lead: {
+                    nombre: '',
+                    telefono: '',
+                    email: '',
+                    localidad: ''
+                },
+                totalInvestment() {
+                    let perCourt = this.selected.cancha.price + this.selected.luz.price + this.selected.cesped.price;
+                    let total = perCourt * this.config.qty;
+                    if (this.config.qty >= 4) {
+                        total = total * 0.95;
+                    } else if (this.config.qty >= 2) {
+                        total = total * 0.97;
+                    }
+                    return Math.round(total);
+                },
+                calculateMonthly() {
+                    let hours = this.config.hoursPerDay;
+                    return Math.round(30 * hours * this.config.pricePerHour * this.config.qty);
+                },
+                calculateROI() {
+                    let monthly = this.calculateMonthly();
+                    let total = this.totalInvestment();
+                    if (monthly === 0) return '∞';
+                    return (total / monthly).toFixed(1);
+                },
+                saveLeadToDatabase() {
+                    console.log("Lead Captured:", {
+                        client: this.lead,
+                        setup: {
+                            cancha: this.selected.cancha.name,
+                            luz: this.selected.luz.name,
+                            cesped: this.selected.cesped.name,
+                            qty: this.config.qty,
+                            total: this.totalInvestment()
+                        },
+                        date: new Date().toISOString()
+                    });
+                },
+                async generatePDF() {
+                    this.saveLeadToDatabase();
+                    
+                    document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('es-AR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+                    document.getElementById('pdfLeadName').innerText = this.lead.nombre || '-';
+                    document.getElementById('pdfLeadPhone').innerText = this.lead.telefono || '-';
+                    document.getElementById('pdfLeadEmail').innerText = this.lead.email || '-';
+                    document.getElementById('pdfLeadLoc').innerText = this.lead.localidad || '-';
+                    
+                    const qty = this.config.qty;
+                    const courtSub = this.selected.cancha.price * qty;
+                    const luzSub = this.selected.luz.price * qty;
+                    const cespedSub = this.selected.cesped.price * qty;
+                    
+                    let tableHTML = `
+                        <tr class="border-b border-zinc-100">
+                            <td class="py-4"><div class="font-bold text-zinc-900">Cancha ${this.selected.cancha.name}</div><div class="text-xs text-zinc-500">Estructura, cristales, malla, red</div></td>
+                            <td class="py-4 text-center">${qty}</td>
+                            <td class="py-4 text-right font-mono font-bold">U$S ${courtSub.toLocaleString()}</td>
+                        </tr>
+                    `;
+                    if (this.selected.luz.id !== 0) {
+                        tableHTML += `
+                            <tr class="border-b border-zinc-100">
+                                <td class="py-4"><div class="font-bold text-zinc-900">Luminaria: ${this.selected.luz.name}</div></td>
+                                <td class="py-4 text-center">${qty}</td>
+                                <td class="py-4 text-right font-mono font-bold">U$S ${luzSub.toLocaleString()}</td>
+                            </tr>
+                        `;
+                    }
+                    if (this.selected.cesped.id !== 0) {
+                        tableHTML += `
+                            <tr class="border-b border-zinc-100">
+                                <td class="py-4"><div class="font-bold text-zinc-900">Césped: ${this.selected.cesped.name}</div></td>
+                                <td class="py-4 text-center">${qty}</td>
+                                <td class="py-4 text-right font-mono font-bold">U$S ${cespedSub.toLocaleString()}</td>
+                            </tr>
+                        `;
+                    }
+                    document.getElementById('pdfTableBody').innerHTML = tableHTML;
+                    
+                    const subtotal = courtSub + luzSub + cespedSub;
+                    let discountPct = 0;
+                    if (qty >= 4) discountPct = 0.05;
+                    else if (qty >= 2) discountPct = 0.03;
+                    
+                    const discountAmt = subtotal * discountPct;
+                    const finalTotal = subtotal - discountAmt;
+                    
+                    document.getElementById('pdfSubtotal').innerText = 'U$S ' + subtotal.toLocaleString();
+                    
+                    const discountRow = document.getElementById('pdfDiscountRow');
+                    if (discountPct > 0) {
+                        discountRow.classList.remove('hidden');
+                        discountRow.classList.add('flex');
+                        document.getElementById('pdfDiscountLabel').innerText = `Descuento (${discountPct * 100}%):`;
+                        document.getElementById('pdfDiscountAmount').innerText = '- U$S ' + discountAmt.toLocaleString();
+                    } else {
+                        discountRow.classList.add('hidden');
+                        discountRow.classList.remove('flex');
+                    }
+                    
+                    document.getElementById('pdfTotal').innerText = 'U$S ' + finalTotal.toLocaleString();
+
+                    const template = document.getElementById('pdfTemplate');
+                    template.classList.remove('hidden');
+                    template.classList.add('flex'); // Because we use flex in the template
+                    
+                    try {
+                        const canvas = await html2canvas(template, {
+                            scale: 2,
+                            useCORS: true,
+                            logging: false,
+                            backgroundColor: '#ffffff'
+                        });
+                        
+                        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                        const { jsPDF } = window.jspdf;
+                        const pdf = new jsPDF('p', 'mm', 'a4');
+                        const pdfWidth = pdf.internal.pageSize.getWidth();
+                        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                        
+                        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                        pdf.save(`Cotizacion_Padelar_${this.lead.nombre.replace(/\s+/g, '_') || 'Cliente'}.pdf`);
+                    } catch (error) {
+                        console.error("PDF Generation failed", error);
+                        alert("Hubo un error al generar el PDF. Por favor, intente nuevamente.");
+                    } finally {
+                        template.classList.add('hidden');
+                        template.classList.remove('flex');
+                    }
+                }
+            }));
+        });
+    </script>
+<script defer="" src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</body></html>
+<script>
+  // Seleccionamos tu formulario (asegúrate de que tu etiqueta <form> tenga id="miFormulario")
+  const form = document.getElementById('miFormulario');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault(); // Evita que la página se recargue
+
+    // Recolectamos los datos
+    const datos = {
+      nombre: document.getElementById('nombre').value,
+      email: document.getElementById('email').value,
+      telefono: document.getElementById('telefono').value
+    };
+
+    // Los enviamos a Make
+    fetch(https://hook.us2.make.com/kxwxtd4udo7iu8qhwpowxvif1j49vio3, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(datos),
+    })
+    .then(response => {
+      alert("¡Presupuesto solicitado! Nos pondremos en contacto.");
+      form.reset(); // Limpia el formulario
+    })
+    .catch(error => console.error('Error:', error));
+  });
+</script>
